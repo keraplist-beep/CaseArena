@@ -1472,3 +1472,5 @@ input,select{border-radius:9px}
 .upgrade-battle-meter-foot{font-size:9px}
 .upgrade-battle-meter-foot span:nth-child(2){text-align:center;flex:1}
 @media(max-width:720px){.upgrade-battle-meter-wrap{padding:12px 10px}.upgrade-battle-meter{height:26px}}
+
+.contracts-panel{margin-top:12px}.contracts-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:12px;background:#101a28;border:1px solid var(--line);border-radius:10px}.contracts-toolbar b{font-size:13px;color:var(--gold)}.contracts-inventory{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.contracts-inventory .skin-card{min-width:0}.contracts-toolbar .btn:disabled{opacity:.4;cursor:not-allowed}@media(max-width:500px){.contracts-toolbar{align-items:stretch;flex-direction:column}.contracts-inventory{grid-template-columns:repeat(2,minmax(0,1fr))}}
