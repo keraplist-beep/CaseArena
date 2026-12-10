@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CaseArena — открывай. побеждай.</title><link rel="stylesheet" href="/style.css?v=casearena-live-3"></head>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CaseArena — открывай. побеждай.</title><link rel="stylesheet" href="/style.css?v=upgrade-meter-1"></head>
 <body>
 <header class="top"><a class="logo" href="#cases"><span>CASE</span>ARENA</a><nav><a href="#cases" data-nav="cases">Кейсы</a><a href="#skins" data-nav="skins">Скины</a><a href="#arena" data-nav="arena">Арена</a><a href="#contracts" data-nav="contracts">Контракты</a><a href="#leaders" data-nav="leaders">Лидеры</a></nav><div id="account"></div></header>
 <div id="demo-live"><div class="demo-live-heading">LIVE DROPS <span>ДЕМО</span></div><div id="demo-live-track"></div></div>
@@ -24,7 +24,14 @@
  <div id="arena-battles" class="arena-panel active"><div class="section-head"><div><p class="eyebrow">КТО ЗАБЕРЁТ ПОБЕДУ?</p><h2>Кейс-баттлы</h2></div></div><div id="battle-list" class="battle-list"></div></div>
  <div id="arena-upgrade" class="arena-panel"><section class="upgrade-section upgrade-reference">
 <div class="upgrade-header upgrade-v2-header"><div><p class="eyebrow">WEAPON UPGRADE</p><h2>МОДЕРНИЗАЦИЯ ОРУЖИЯ 2.0</h2></div><div class="upgrade-v2-tools"><button type="button" title="Информация" onclick="openModal('КАК РАБОТАЕТ АПГРЕЙД','<p>Выбери до 6 предметов для ставки, затем предмет дороже ставки. Шанс рассчитывается автоматически с учётом комиссии.</p>')">ⓘ</button><button type="button" title="Настройки" onclick="openUpgradeSettings()">⚙</button><button type="button" title="Скорость анимации" onclick="setUpgradeSetting('speed',upgradeSettings.speed===2?'slow':'fast')">ϟ</button></div></div>
-<div class="upgrade-reference-center">
+<div class="upgrade-reference-center"><div class="upgrade-battle-meter-wrap">
+ <div class="upgrade-battle-meter-head"><span>ЗОНА УСПЕХА</span><b id="upgrade-battle-chance">0.0%</b><span>100%</span></div>
+ <div class="upgrade-battle-meter" id="upgrade-battle-meter">
+  <div class="upgrade-battle-zone" id="upgrade-battle-zone"></div>
+  <div class="upgrade-battle-pointer" id="upgrade-battle-pointer"><i></i><b>▼</b></div>
+ </div>
+ <div class="upgrade-battle-meter-foot"><span>0%</span><span>Шанс рассчитывается сервером · ДЕМО</span><span>100%</span></div>
+</div>
 <div class="upgrade-wheel-stage compact-wheel"><div class="upgrade-wheel" id="upgrade-wheel" style="--chance:0%"><div class="upgrade-wheel-dial" id="upgrade-wheel-dial"><span class="wheel-sector-label wheel-sector-win">УСПЕХ</span><span class="wheel-sector-label wheel-sector-fail">НЕУДАЧА</span></div><div class="upgrade-wheel-center"><b id="upgrade-wheel-value">—</b><small>ШАНС УСПЕХА</small></div></div><div class="upgrade-wheel-pointer" id="upgrade-wheel-pointer"></div><div class="upgrade-wheel-ticks" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span><span>50%</span></div></div>
 <div class="upgrade-reference-chance"><span id="upgrade-spin-status">Выбери ставку и цель</span><b id="upgradeChance">0.0%</b></div>
 <button class="upgrade-btn upgrade-reference-action" id="doUpgradeBtn" type="button" onclick="upgrade()" disabled>❯❯ ПРОКАЧАТЬ</button>
@@ -61,6 +68,6 @@
 <a href="#leaders" data-nav="leaders"><span class="bottom-nav-icon">🏆</span><span>Лидеры</span></a>
 </nav>
 <div id="modal" class="modal hidden"><div class="modal-box"><button class="close" onclick="closeModal()">×</button><h2 id="modal-title">Аккаунт</h2><div id="modal-body"></div></div></div><div id="toast" class="toast"></div>
-<script src="/app.js?v=casearena-live-3"></script>
+<script src="/app.js?v=upgrade-meter-1"></script>
 
 </body></html>
