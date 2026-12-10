@@ -379,9 +379,9 @@ function updateUpgradePreview(){
  const pointer=$("#upgrade-wheel-pointer");if(pointer){pointer.style.transition="none";pointer.style.transform="rotate(180deg)"}
  if(!items.length||!target||target.value<=stake){
   const msg=!items.length?"Добавь от 1 до 6 скинов":!target?"Теперь выбери желаемый скин справа":"Цель должна быть дороже общей ставки";
-  box.innerHTML='<span class="muted">'+msg+'</span>';if(chanceText)chanceText.textContent="—";const circle=$("#chanceCircle"),chanceLabel=$("#upgradeChance"),profitLabel=$("#upgradeProfit"),action=$("#doUpgradeBtn");if(circle)circle.style.setProperty("--chance","0%");if(chanceLabel)chanceLabel.textContent="0.0%";if(profitLabel)profitLabel.textContent="0 CR";if(action)action.disabled=true;if(wheel)wheel.style.setProperty("--chance","0%");if(status)status.textContent=msg;if(win)win.textContent="—";if(fail)fail.textContent="—";return;
+  box.innerHTML='<span class="muted">'+msg+'</span>';if(chanceText)chanceText.textContent="—";const meterChance=$("#upgrade-battle-chance"),meterZone=$("#upgrade-battle-zone"),meterPointer=$("#upgrade-battle-pointer");if(meterChance)meterChance.textContent="0.0%";if(meterZone)meterZone.style.width="0%";if(meterPointer){meterPointer.style.transition="none";meterPointer.style.left="0%"}const circle=$("#chanceCircle"),chanceLabel=$("#upgradeChance"),profitLabel=$("#upgradeProfit"),action=$("#doUpgradeBtn");if(circle)circle.style.setProperty("--chance","0%");if(chanceLabel)chanceLabel.textContent="0.0%";if(profitLabel)profitLabel.textContent="0 CR";if(action)action.disabled=true;if(wheel)wheel.style.setProperty("--chance","0%");if(status)status.textContent=msg;if(win)win.textContent="—";if(fail)fail.textContent="—";return;
  }
- const pct=Math.round(chance*100)/100,profit=target.value-stake; const circle=$("#chanceCircle"),chanceLabel=$("#upgradeChance"),profitLabel=$("#upgradeProfit"),action=$("#doUpgradeBtn");if(circle)circle.style.setProperty("--chance",pct+"%");if(chanceLabel)chanceLabel.textContent=pct.toFixed(1)+"%";if(profitLabel)profitLabel.textContent=money(profit);if(action)action.disabled=!(items.length&&target&&target.value>stake);
+ const pct=Math.round(chance*100)/100,profit=target.value-stake; const meterChance=$("#upgrade-battle-chance"),meterZone=$("#upgrade-battle-zone");if(meterChance)meterChance.textContent=pct.toFixed(1)+"%";if(meterZone)meterZone.style.width=pct+"%"; const circle=$("#chanceCircle"),chanceLabel=$("#upgradeChance"),profitLabel=$("#upgradeProfit"),action=$("#doUpgradeBtn");if(circle)circle.style.setProperty("--chance",pct+"%");if(chanceLabel)chanceLabel.textContent=pct.toFixed(1)+"%";if(profitLabel)profitLabel.textContent=money(profit);if(action)action.disabled=!(items.length&&target&&target.value>stake);
  if(chanceText)chanceText.textContent=pct.toFixed(1)+"%";if(wheel)wheel.style.setProperty("--chance",pct+"%");if(dial)updateWheelLabels(dial,chance);
  if(status)status.textContent="Комиссия 7% учтена · можно улучшать";
  if(win)win.textContent=pct.toFixed(1)+"%";if(fail)fail.textContent=(100-pct).toFixed(1)+"%";
@@ -394,7 +394,7 @@ window.upgrade=async()=>{
  rolling=true;
  try{
   upgradeSettings.mode=$("#fastUpgrade")&&$("#fastUpgrade").checked?"fast":"animated"; const d=await api("/api/upgrade",{method:"POST",body:JSON.stringify({itemIds:items.map(x=>x.id),targetName:target.name})});
-  const chance=Math.max(0,Math.min(95,Number(d.chance)||0)),wheel=$("#upgrade-wheel"),pointer=$("#upgrade-wheel-pointer"),dial=$("#upgrade-wheel-dial"),status=$("#upgrade-spin-status");
+  const chance=Math.max(0,Math.min(95,Number(d.chance)||0)),wheel=$("#upgrade-wheel"),pointer=$("#upgrade-wheel-pointer"),dial=$("#upgrade-wheel-dial"),status=$("#upgrade-spin-status"),battlePointer=$("#upgrade-battle-pointer"),battleZone=$("#upgrade-battle-zone"),battleChance=$("#upgrade-battle-chance");if(battleChance)battleChance.textContent=chance.toFixed(1)+"%";if(battleZone)battleZone.style.width=chance+"%";
   if($("#upgrade-wheel-value"))$("#upgrade-wheel-value").textContent=chance.toFixed(1)+"%";if(wheel)wheel.style.setProperty("--chance",chance+"%");
   if($("#upgrade-success-percent"))$("#upgrade-success-percent").textContent=chance.toFixed(1)+"%";if($("#upgrade-fail-percent"))$("#upgrade-fail-percent").textContent=(100-chance).toFixed(1)+"%";
   if(status)status.textContent=upgradeSettings.mode==="fast"?"Мгновенный результат":"Стрелка вращается…";
@@ -404,6 +404,11 @@ window.upgrade=async()=>{
    const arc=chance*3.6,landing=d.success?arc/2:arc+(360-arc)/2;
    pointer.style.transition="none";pointer.style.transform="rotate(0deg)";void pointer.offsetWidth;pointer.style.transition="transform "+spinSeconds+"s cubic-bezier(.08,.76,.12,1)";pointer.style.transform="rotate("+(360*7+180+landing)+"deg)";
   }
+  if(battlePointer&&upgradeSettings.mode!=="fast"){
+   const pct=d.success?Math.max(1,Math.min(chance-0.8,Math.random()*Math.max(chance-1,1)+0.5)):Math.min(99,Math.max(chance+0.8,chance+Math.random()*Math.max(99-chance,1)));
+   battlePointer.style.transition="none";battlePointer.style.left="0%";void battlePointer.offsetWidth;
+   battlePointer.style.transition="left "+spinSeconds+"s cubic-bezier(.08,.76,.12,1)";battlePointer.style.left=pct+"%";
+  }else if(battlePointer){battlePointer.style.transition="none";battlePointer.style.left=(d.success?Math.max(0,chance/2):Math.min(100,chance+(100-chance)/2))+"%"}
   await new Promise(resolve=>setTimeout(resolve,spinSeconds*1000+100));
   playUpgradeSound(!!d.success);openModal("РЕЗУЛЬТАТ АПГРЕЙДА",'<div class="win-result">'+skinArt(d.success?(d.targetName||target.name):items[0].item_name)+'<p class="muted small">'+(d.success?"АПГРЕЙД УСПЕШЕН":"НЕ ПОВЕЗЛО")+'</p><h3>'+(d.success?esc(d.targetName||target.name):"Предметы потеряны")+'</h3><strong>'+d.chance+'% шанс</strong><p class="muted small">'+esc(d.message)+'</p>'+(d.cashback?'<p class="upgrade-cashback">Возвращено '+money(d.cashback)+' · 10% ставки</p>':'')+'</div><button class="btn primary full-btn" onclick="closeModal()">Понятно</button>');
   upgradeSourceIds=[];upgradeSourceId=null;selected.clear();await refresh();
