@@ -1429,3 +1429,20 @@ input,select{border-radius:9px}
  .upgrade-reference .wheel-sector-win{left:28%!important}
  .upgrade-reference .wheel-sector-fail{left:72%!important}
 }
+
+/* Profile refresh: native CaseArena demo styling */
+.profile-demo-banner{margin:0 auto 22px;padding:10px 14px;text-align:center;border:1px solid #6d5520;border-radius:10px;background:linear-gradient(90deg,#241b08,#17130b);color:#f5c65e;font-size:11px;font-weight:800;letter-spacing:1.2px}
+.profile-page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.profile-page-head h2{margin:6px 0}
+.profile-demo-label{padding:7px 10px;border:1px solid #735b28;border-radius:999px;color:#f5c65e;font-size:10px;font-weight:800;letter-spacing:1px}
+.profile-content{margin-bottom:18px}.profile-hero-card{display:flex;align-items:center;gap:16px;padding:20px;background:linear-gradient(135deg,#1b293b,#111925);border:1px solid #34465d;border-radius:16px}
+.profile-hero-card .avatar{flex:0 0 64px;width:64px;height:64px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#ffd56a,#bd8119);color:#211708;font-size:25px;font-weight:900}
+.profile-hero-info{min-width:0;flex:1}.profile-hero-info h3{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 5px;font-size:19px}.profile-hero-info .profile-id{color:#93a3b8;font-size:11px;margin:0 0 8px}
+.profile-balance{font-size:clamp(20px,4vw,27px);font-weight:900;color:#f5bd4b}.profile-balance small{font-size:12px;letter-spacing:1px}
+.profile-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.profile-stat-card{padding:14px 10px;text-align:center;background:#141e2c;border:1px solid #2b3c52;border-radius:12px}
+.profile-stat-card b{display:block;font-size:18px;color:#f2f5fb}.profile-stat-card span{display:block;margin-top:4px;color:#91a1b6;font-size:10px}
+.profile-tabs{display:flex;gap:8px;margin:20px 0 14px;flex-wrap:wrap}.profile-tab{border:1px solid #34465d;border-radius:999px;background:#141e2c;color:#aab8ca;padding:10px 17px;font:800 12px Manrope;cursor:pointer}
+.profile-tab.active{background:linear-gradient(120deg,#f7cf70,#d99b35);border-color:#e4b54e;color:#211708}.profile-tab-panel{display:none}.profile-tab-panel.active{display:block}
+.profile-inventory{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:11px}.profile-inventory .skin-card{min-width:0}
+.profile-history{display:grid;gap:9px}.profile-history .activity-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;background:#141e2c;border:1px solid #2b3c52;border-radius:10px}.profile-history .activity-row time{flex:none;color:#899bb2;font-size:10px}
+.profile-demo-battle{padding:22px;text-align:center;background:linear-gradient(145deg,#192638,#111925);border:1px solid #34465d;border-radius:15px}.profile-vs{font:800 24px Orbitron;margin-bottom:8px}.profile-vs span{color:#f5bd4b;padding:0 10px}#battle-log{margin-top:14px;color:#f5c65e;font-weight:700}.profile-bonuses{display:grid;gap:10px;margin-top:18px}
+@media(max-width:640px){.profile-stats-grid{gap:7px}.profile-stat-card{padding:12px 5px}.profile-stat-card b{font-size:15px}.profile-stat-card span{font-size:9px}.profile-hero-card{padding:15px;gap:12px}.profile-history .activity-row{align-items:flex-start;flex-direction:column;gap:5px}}
