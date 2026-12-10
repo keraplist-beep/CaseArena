@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CaseArena — открывай. побеждай.</title><link rel="stylesheet" href="/style.css?v=navigation-fix-3"></head>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CaseArena — открывай. побеждай.</title><link rel="stylesheet" href="/style.css?v=profile-demo-1"></head>
 <body>
 <header class="top"><a class="logo" href="#cases"><span>CASE</span>ARENA</a><nav><a href="#cases" data-nav="cases">Кейсы</a><a href="#skins" data-nav="skins">Скины</a><a href="#arena" data-nav="arena">Арена</a><a href="#contracts" data-nav="contracts">Контракты</a><a href="#leaders" data-nav="leaders">Лидеры</a></nav><div id="account"></div></header>
 <main>
@@ -36,7 +36,16 @@
 <div class="upgrade-side upgrade-reference-side"><div class="side-title">ВЫБЕРИТЕ ОРУЖИЕ, КОТОРОЕ ХОТИТЕ ПОЛУЧИТЬ</div><div id="targetPreview" class="target-preview"><div class="target-empty">Выбери скин ниже ↓</div></div><input id="upgrade-target-search" type="search" placeholder="Поиск оружия…" oninput="filterUpgradeTargets()"><div class="upgrade-price-filters"><input id="upgrade-target-min" type="number" min="0" placeholder="Цена от" oninput="filterUpgradeTargets()"><input id="upgrade-target-max" type="number" min="0" placeholder="Цена до" oninput="filterUpgradeTargets()"></div><div class="catalog-head">ДОСТУПНЫЕ ПРЕДМЕТЫ <small id="upgrade-target-count"></small></div><div id="upgrade-targets" class="catalog-grid"></div></div>
 </div><div id="upgrade-roulette" class="upgrade-roulette hidden"></div><p class="muted small upgrade-disclaimer">Комиссия 7%. При неудаче возвращается 10% ставки в CR.</p></section></div>
 <section id="contracts" class="section page-view" data-page="contracts"><div class="section-head"><div><p class="eyebrow">ОБМЕНЯЙ НЕСКОЛЬКО</p><h2>Контракты</h2></div></div><div class="panel"><p>Отметь 3–5 предметов в инвентаре и объедини их в контракт. Награда — 85% суммарной стоимости.</p><button class="btn primary" onclick="contract()">Создать контракт из отмеченных</button></div></section>
-<section id="profile" class="section page-view" data-page="profile"><div class="section-head"><div><p class="eyebrow">PLAYER PROFILE</p><h2>Профиль и инвентарь</h2></div><span class="muted">Твои предметы и статистика</span></div><div id="profile-content" class="panel"><p class="muted">Войди в аккаунт, чтобы увидеть инвентарь.</p></div><div class="panel history-panel"><h3>Последние действия</h3><div id="activity-list" class="activity-list"><p class="muted small">История появится после входа.</p></div></div></section>
+<section id="profile" class="section page-view" data-page="profile">
+<div class="profile-demo-banner">ДЕМО — виртуальные CR, без реальных денег и вывода предметов</div>
+<div class="profile-page-head"><div><p class="eyebrow">PLAYER PROFILE</p><h2>Профиль игрока</h2></div><span class="profile-demo-label">DEMO ACCOUNT</span></div>
+<div id="profile-content" class="profile-content"><p class="muted">Загружаем профиль…</p></div>
+<div class="profile-tabs" role="tablist" aria-label="Разделы профиля"><button type="button" class="profile-tab active" data-profile-tab="inv">Инвентарь</button><button type="button" class="profile-tab" data-profile-tab="hist">История</button><button type="button" class="profile-tab" data-profile-tab="battles">Арена</button></div>
+<div id="profile-tab-inv" class="profile-tab-panel active"><div id="profile-inventory" class="profile-inventory"></div></div>
+<div id="profile-tab-hist" class="profile-tab-panel"><div id="activity-list" class="profile-history"><p class="muted small">История появится после загрузки.</p></div></div>
+<div id="profile-tab-battles" class="profile-tab-panel"><div class="profile-demo-battle"><div class="profile-vs">ТЫ <span>VS</span> BOT</div><p class="muted">Демо-бой 1v1 · виртуальный режим без ставок и начисления CR</p><button class="btn primary" id="btn-demo-battle" type="button">Начать демо-бой</button><div id="battle-log" aria-live="polite"></div></div></div>
+<div id="profile-bonuses" class="profile-bonuses"><p class="muted">Загружаем бонусы…</p></div>
+</section>
 <section id="leaders" class="section page-view" data-page="leaders"><div class="section-head"><div><p class="eyebrow">ЛУЧШИЕ ИЗ ЛУЧШИХ</p><h2>Таблица лидеров</h2></div></div><div id="leader-list" class="panel"></div></section>
 <section id="staff" class="section page-view" data-page="staff"><div class="section-head"><div><p class="eyebrow">SERVER SECURITY</p><h2>Управление сервером</h2></div><span class="muted">Модерация и управление ролями персонала</span></div><div id="staff-content" class="panel"></div></section>
 <section id="owner" class="section page-view" data-page="owner"><div class="section-head"><div><p class="eyebrow">CONTROL ROOM</p><h2>Панель владельца <span class="owner-tag">OWNER</span></h2></div></div><div id="owner-content" class="panel"></div></section>
@@ -51,6 +60,6 @@
 <a href="#leaders" data-nav="leaders"><span class="bottom-nav-icon">🏆</span><span>Лидеры</span></a>
 </nav>
 <div id="modal" class="modal hidden"><div class="modal-box"><button class="close" onclick="closeModal()">×</button><h2 id="modal-title">Аккаунт</h2><div id="modal-body"></div></div></div><div id="toast" class="toast"></div>
-<script src="/app.js?v=nav-fix-1"></script>
+<script src="/app.js?v=profile-demo-1"></script>
 
 </body></html>
