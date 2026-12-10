@@ -1458,3 +1458,17 @@ input,select{border-radius:9px}
 @media(max-width:600px){#demo-live{padding:7px 10px;gap:8px;min-height:58px}.demo-live-item{flex-basis:125px}}
 
 #owner.page-view.active-page{display:block!important;visibility:visible!important;min-height:55vh}#owner-content{display:block!important;min-height:180px;visibility:visible!important}.owner-loading,.owner-error{padding:18px;min-height:150px}.case-multi-actions{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.case-multi-actions .btn{flex:1;min-width:55px}.inventory-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#111927}.multi-open-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.multi-open-result{padding:10px;background:#111927;border:1px solid var(--line);border-radius:10px}.multi-open-result b,.multi-open-result strong{display:block;font-size:11px;margin-top:6px}
+
+/* CaseBattle-inspired horizontal upgrade meter */
+.upgrade-battle-meter-wrap{width:min(100%,620px);margin:0 auto 18px;padding:14px 16px 10px;background:linear-gradient(135deg,#101b20,#111827 58%,#171329);border:1px solid #293b4a;border-radius:14px;box-shadow:0 12px 35px #0005}
+.upgrade-battle-meter-head,.upgrade-battle-meter-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;color:var(--muted)}
+.upgrade-battle-meter-head span:first-child{color:#65df9a;font-weight:800;letter-spacing:.08em}
+.upgrade-battle-meter-head b{font-size:18px;color:#fff;font-variant-numeric:tabular-nums}
+.upgrade-battle-meter{height:30px;position:relative;margin:12px 0 8px;border-radius:7px;overflow:visible;background:linear-gradient(90deg,#26313d,#33313c);border:1px solid #3b4655}
+.upgrade-battle-zone{position:absolute;inset:0 auto 0 0;width:0;border-radius:6px;background:linear-gradient(90deg,#16834f,#3bd985);box-shadow:0 0 18px #25c87866;transition:width .25s ease}
+.upgrade-battle-pointer{position:absolute;top:-18px;left:0%;height:66px;width:2px;background:#fff;box-shadow:0 0 8px #fff,0 0 16px #a8dfff;z-index:2;transform:translateX(-1px);transition:left 3s cubic-bezier(.1,.7,.2,1)}
+.upgrade-battle-pointer b{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:15px;color:#fff;text-shadow:0 1px 5px #000}
+.upgrade-battle-pointer i{position:absolute;bottom:0;left:0;width:2px;height:48px;background:inherit}
+.upgrade-battle-meter-foot{font-size:9px}
+.upgrade-battle-meter-foot span:nth-child(2){text-align:center;flex:1}
+@media(max-width:720px){.upgrade-battle-meter-wrap{padding:12px 10px}.upgrade-battle-meter{height:26px}}
