@@ -1,3 +1,4 @@
+window.onerror = (m, s, l) => alert('Ошибка: ' + m + ' (строка ' + l + ')');
 const $=s=>document.querySelector(s);
 let me=null, inventory=[], selected=new Set(), skins=[], casesCache=[], upgradeSourceId=null, upgradeSourceIds=[], upgradeTarget=null, rolling=false, skinCatalogVisible=72;
 const UPGRADE_DEFAULTS={chance:35,speed:8,shape:"arrow",wheelDesign:"v2",pointerType:"gold",spinType:"normal",sound:true,quickMultipliers:[2,5,10],quickChances:[35,50,75]};
