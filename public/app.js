@@ -43,7 +43,7 @@ window.updateOwnerNavigation=()=>{
 };
 window.goProfile=()=>{location.hash="profile"};
 window.logout=async()=>{try{await api("/api/logout",{method:"POST"});me=null;inventory=[];upgradeSourceIds=[];upgradeSourceId=null;selected.clear();renderAccount();renderProfile();renderUpgrade();window.updateOwnerNavigation?.();toast("Вы вышли из аккаунта")}catch(e){toast(e.message)}};
-async function refresh(){try{const d=await api("/api/me");me=d.user;inventory=d.inventory||[];loadLeaders().catch(e=>console.warn("Leaderboard refresh failed:",e.message));upgradeSourceIds=upgradeSourceIds.filter(id=>inventory.some(x=>x.id===id));upgradeSourceId=upgradeSourceIds[0]??null;renderAccount();renderProfile();renderUpgrade();window.ownerAccessReady=true;window.updateOwnerNavigation?.();if(window.canAccessOwner())await loadOwner();else $("#owner-content").innerHTML="";if(me&&roleRank(me.role)>=1)await loadStaff();else $("#staff-content").innerHTML="";}catch(error){window.ownerAccessReady=true;window.updateOwnerNavigation?.();throw error;}}
+async function refresh(){try{const d=await api("/api/me");me=d.user;inventory=d.inventory||[];loadLeaders().catch(e=>console.warn("Leaderboard refresh failed:",e.message));upgradeSourceIds=upgradeSourceIds.filter(id=>inventory.some(x=>x.id===id));upgradeSourceId=upgradeSourceIds[0]??null;renderAccount();renderProfile();renderUpgrade();renderContractsPage();window.ownerAccessReady=true;window.updateOwnerNavigation?.();if(window.canAccessOwner())await loadOwner();else $("#owner-content").innerHTML="";if(me&&roleRank(me.role)>=1)await loadStaff();else $("#staff-content").innerHTML="";}catch(error){window.ownerAccessReady=true;window.updateOwnerNavigation?.();throw error;}}
 function skinInfo(name){return skins.find(x=>x.name===name)||{name,value:0,steamRub:0,rarity:"Предмет",image:"",steamUrl:"https://steamcommunity.com/market/search?appid=730&q="+encodeURIComponent(name)}}
 function skinArt(name){const s=skinInfo(name);const glyph=name.startsWith("★")?"✦":name.split(" | ")[0].slice(0,3).toUpperCase();const image=s.image||"";return '<div class="skin-art '+(image?"":"no-image")+'">'+(image?'<img loading="lazy" src="'+esc(image)+'" alt="'+esc(name)+'" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'no-image\')">':'')+'<span class="skin-glyph">'+esc(glyph)+'</span></div>'}
 function skinCard(name,value,opts={}){const s=skinInfo(name),itemType=skinCategory(s);return '<article data-rarity="'+esc(s.rarity||"")+'" data-item-type="'+esc(itemType)+'" class="skin-card rarity-'+esc((s.rarity||"").toLowerCase().replace(/[^a-zа-яё]+/g,"-"))+'">'+skinArt(name)+'<div class="skin-card-info"><span class="rarity-text">'+esc(s.rarity||"CS2")+'</span><b>'+esc(name)+'</b><strong>'+money(value??s.value)+'</strong><small class="steam-price">'+(Number(s.marketUsd)>0?usd(s.marketUsd)+" · "+(s.priceSource==="Steam Market"?"Steam":"рынок"):s.priceSource==="Оценка CaseArena"?"Оценка CR · нет котировки":"Оценка CR")+'</small>'+(opts.market?'<a class="market-link" href="'+esc(s.steamUrl)+'" target="_blank" rel="noopener">Steam Market ↗</a>':'')+(opts.buy?'<button class="btn primary skin-buy-btn" onclick="buySkin(&quot;'+esc(name)+'&quot;)">Купить за '+money(value??s.value)+'</button>':'')+(opts.select?'<label class="select-item"><input type="checkbox" '+(selected.has(opts.id)?"checked":"")+' onchange="toggleItem('+opts.id+',this.checked)"> Выбрать</label>':'')+(opts.sell?'<button class="btn secondary sell-skin-btn" onclick="sellItem('+opts.id+')">Продать за '+money(value??s.value)+'</button>':'')+'</div></article>'}
@@ -455,8 +455,17 @@ window.sellItem=async id=>{
  if(!confirm("Продать этот скин за его виртуальную стоимость?"))return;
  try{const d=await api("/api/inventory/"+id+"/sell",{method:"POST"});selected.delete(id);await refresh();toast("Скин продан. На баланс начислено "+money(d.sold))}catch(e){toast(e.message)}
 };
-window.toggleItem=(id,on)=>{on?selected.add(id):selected.delete(id);const count=selected.size;const hint=$(".inventory-toolbar .muted");if(hint)hint.textContent="Выбрано: "+count+" · для контракта нужно 3–5";renderUpgrade()};
+window.toggleItem=(id,on)=>{on?selected.add(id):selected.delete(id);const count=selected.size;const hint=$(".inventory-toolbar .muted");if(hint)hint.textContent="Выбрано: "+count+" · для контракта нужно 3–5";renderUpgrade();renderContractsPage()};
 async function loadActivity(){const box=$("#activity-list");if(!box)return;try{const rows=await api("/api/activity");box.innerHTML=rows.length?rows.map(a=>'<div class="activity-row"><span>'+esc(a.message)+'</span><time>'+new Date(a.created_at+"Z").toLocaleString("ru-RU",{dateStyle:"short",timeStyle:"short"})+'</time></div>').join(""):'<p class="muted small">Пока нет действий.</p>'}catch(e){box.innerHTML='<p class="muted small">История временно недоступна.</p>'}}
+function renderContractsPage(){
+ const host=$("#contracts-inventory");if(!host)return;
+ const count=$("#contracts-selected-count");
+ if(count)count.textContent="Выбрано: "+selected.size+" из 3–5";
+ const button=$("#contracts-create");if(button)button.disabled=selected.size<3||selected.size>5||!me;
+ if(!me){host.innerHTML='<div class="panel"><p class="muted">Войди в аккаунт, чтобы использовать контракты.</p><button class="btn primary" onclick="authModal()">Войти</button></div>';return}
+ host.innerHTML=inventory.length?inventory.map(item=>skinCard(item.item_name,item.item_value,{select:true,id:item.id})).join(""):'<p class="muted">Инвентарь пуст. Сначала открой кейс.</p>';
+}
+window.renderContractsPage=renderContractsPage;
 window.contract=async()=>{if(!me)return authModal();if(selected.size<3||selected.size>5)return toast("Выбери от 3 до 5 предметов");try{const d=await api("/api/contracts",{method:"POST",body:JSON.stringify({itemIds:[...selected]})});selected.clear();await refresh();toast(d.message)}catch(e){toast(e.message)}};
 window.loadLeadersPage=()=>loadLeaders().catch(e=>{$("#leader-list").textContent="Таблица лидеров временно недоступна";console.warn(e)});
 window.renderProfilePage=()=>renderProfile();
@@ -485,7 +494,8 @@ window.switchArenaMode=mode=>{
 
 async function loadStaff(search=""){
  const box=$("#staff-content");
- if(!box||!me||roleRank(me.role)<1)return;
+ if(!box)return;
+ if(!me||roleRank(me.role)<1){box.innerHTML='<p class="muted">Раздел доступен только персоналу.</p>';return}
  const q=String(search||"");
  box.innerHTML='<p class="muted">Загружаю список игроков…</p>';
  try{
@@ -523,6 +533,7 @@ window.staffAction=async(id,action)=>{
 async function loadOwner(search=ownerSearchQuery){
  ownerSearchQuery=String(search||'');
  const box=$("#owner-content");
+ if(!box)return;
  if(!me||!["owner","co_owner"].includes(me.role)){box.innerHTML='<p class="muted">Доступ запрещён.</p>';return}
  box.innerHTML='<p class="muted">Загружаю данные панели…</p>';
  try{
@@ -618,6 +629,7 @@ initDemoLiveStats();seedDemoLiveDrops();
   if(page==="owner")Promise.resolve(window.loadOwner?.()).catch(error=>console.error("Owner page:",error));
   if(page==="leaders")Promise.resolve(window.loadLeadersPage?.()).catch(error=>console.error("Leaders page:",error));
   if(page==="profile")window.renderProfilePage?.();
+  if(page==="contracts")window.renderContractsPage?.();
   document.title="CaseArena — "+({cases:"Кейсы",skins:"Скины",arena:"Арена",contracts:"Контракты",profile:"Профиль",leaders:"Лидеры",owner:"Панель владельца",staff:"Персонал","case-detail":"Кейс"}[page]||"CaseArena");
   window.scrollTo({top:0,behavior:"instant"});
  }
