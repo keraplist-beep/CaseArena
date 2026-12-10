@@ -83,6 +83,23 @@ async function loadTopDrops(){
   host.innerHTML=items.map((item,index)=>'<article class="top-drop-card top-drop-'+index+'"><span class="top-drop-rank">TOP '+(index+1)+'</span><div class="top-drop-art">'+(item.image?'<img loading="lazy" src="'+esc(item.image)+'" alt="'+esc(item.name)+'">':skinArt(item.name))+'</div><div class="top-drop-info"><b>'+esc(item.name)+'</b><strong>'+money(item.value)+'</strong><small>'+esc(item.rarity||"CS2")+'</small></div>'+(item.caseId?'<button class="top-drop-action" onclick="showCase(\''+esc(item.caseId)+'\')">Как получить?</button>':'<button class="top-drop-action" onclick="navigateCaseArenaPage(\'skins\')">В каталоге скинов</button>')+'</article>').join("")||'<p class="muted">Топ дропов пока недоступен.</p>';
  }catch(error){host.innerHTML='<p class="muted">Не удалось загрузить топ дропов.</p>';console.warn(error)}
 }
+
+function pushDemoLiveDrop(username,item){
+ const track=$("#demo-live-track");if(!track||!item)return;
+ const card=document.createElement("div");card.className="demo-live-item "+(Number(item.value)>=10000?"gold":Number(item.value)>=1000?"purple":"blue");
+ const name=document.createElement("b");name.textContent=String(username||"Игрок");
+ const title=document.createElement("span");title.textContent=String(item.name||"Предмет");
+ const price=document.createElement("small");price.textContent=money(item.value)+" · ДЕМО";
+ card.append(name,title,price);track.prepend(card);
+ while(track.children.length>10)track.lastElementChild.remove();
+}
+const DEMO_DROP_BOTS=["Nova","Kirill","Mira","Ghost","Vlad77","Dron","Luna","xXshadowXx"];
+function seedDemoLiveDrops(){
+ const track=$("#demo-live-track");if(!track||track.children.length)return;
+ const samples=[{name:"AK-47 | Slate",value:360},{name:"AWP | Atheris",value:220},{name:"★ Huntsman Knife | Doppler",value:12500},{name:"USP-S | Ticket to Hell",value:120}];
+ samples.forEach((item,i)=>pushDemoLiveDrop(DEMO_DROP_BOTS[i],item));
+ setInterval(()=>{const item=samples[Math.floor(Math.random()*samples.length)];const bot=DEMO_DROP_BOTS[Math.floor(Math.random()*DEMO_DROP_BOTS.length)];pushDemoLiveDrop(bot,item)},6500);
+}
 function initDemoLiveStats(){
  const online=$("#live-online"),opened=$("#live-opened");if(!online||!opened)return;
  let players=118+Math.floor(Math.random()*43),cases=780+Math.floor(Math.random()*470);
@@ -247,6 +264,7 @@ window.openCase=async(id,quick=false)=>{
   openModal(quick?"БЫСТРОЕ ОТКРЫТИЕ":"ОТКРЫТИЕ КЕЙСА",rouletteMarkup(items));
   await animateRoll(quick?3200:4200);
   $("#modal-body").innerHTML='<div class="win-result">'+skinArt(d.name)+'<p class="muted small">ТЕБЕ ВЫПАЛО</p><h3>'+esc(d.name)+'</h3><strong>'+money(d.value)+'</strong><small class="steam-price">'+rub(skinInfo(d.name).steamRub)+'</small></div><button class="btn primary full-btn" onclick="closeModal()">Забрать предмет</button>';
+  pushDemoLiveDrop(me?.username||"Игрок",d);
   await refresh();
  }catch(e){toast(e.message)}finally{rolling=false}
 };
@@ -547,7 +565,7 @@ window.deleteUser=async(id,username)=>{
  if(!confirm("Удалить аккаунт "+username+" и весь его инвентарь?"))return;
  try{await api("/api/owner/users/"+id,{method:"DELETE"});await loadOwner();toast("Аккаунт удалён")}catch(e){toast(e.message)}
 };
-initDemoLiveStats();
+initDemoLiveStats();seedDemoLiveDrops();
 (async()=>{const jobs=[["скины",loadSkins],["кейсы",loadCases],["топ дропов",loadTopDrops],["баттлы",loadBattles],["лидеры",loadLeaders],["профиль",refresh]];const results=await Promise.allSettled(jobs.map(([,run])=>run()));results.forEach((result,i)=>{if(result.status==="rejected"){const [name]=jobs[i];console.error("CaseArena: не загрузились "+name,result.reason);if(name==="кейсы")$("#case-grid").innerHTML='<p class="muted">Не удалось загрузить кейсы. Обнови страницу.</p>';if(name==="баттлы")$("#battle-list").innerHTML='<p class="muted">Баттлы временно недоступны.</p>';if(name==="лидеры")$("#leader-list").textContent="Таблица лидеров временно недоступна";}});const p=new URLSearchParams(location.search);if(p.get("chooseNick")==="1")nicknameModal();else if(p.get("google")==="unavailable"){toast("Вход через Google ещё не настроен на сервере");history.replaceState({},"",location.pathname)}else if(p.has("google")){toast("Ошибка входа через Google. Проверь настройки OAuth и попробуй снова.");history.replaceState({},"",location.pathname)}setInterval(()=>{if(!document.hidden)loadLeaders().catch(e=>console.warn("Leaderboard auto-refresh failed:",e.message))},15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadLeaders().catch(e=>console.warn("Leaderboard refresh failed:",e.message))})})();
 
 /* Reliable single-page navigation */
