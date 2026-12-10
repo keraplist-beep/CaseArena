@@ -255,6 +255,21 @@ async function animateRoll(duration=4200){
  await new Promise(resolve=>{let done=false;const finish=()=>{if(done)return;done=true;track.removeEventListener("transitionend",onEnd);resolve()};const onEnd=e=>{if(e.propertyName==="transform")finish()};track.addEventListener("transitionend",onEnd);setTimeout(finish,duration+500)});
  if(tickTimer)clearInterval(tickTimer);tone(1040,.045,.18);
 }
+window.openMany=async(id,count=1)=>{
+ count=Math.max(1,Math.min(5,Number(count)||1));
+ if(rolling)return;if(!me)return authModal();
+ if(count===1)return window.openCase(id,true);
+ const data=await api("/api/cases/"+id);
+ if(Number(me.balance)<Number(data.price)*count)return toast("Недостаточно CR для открытия "+count+" кейсов");
+ if(!confirm("Открыть "+count+" кейса «"+data.name+"» за "+money(data.price*count)+"?"))return;
+ const wins=[];
+ for(let i=0;i<count;i++){
+  try{const drop=await api("/api/cases/"+id+"/open",{method:"POST"});wins.push(drop);pushDemoLiveDrop(me.username,drop)}
+  catch(e){toast("Открыто "+wins.length+" из "+count+": "+e.message);break}
+ }
+ await refresh();
+ if(wins.length)openModal("РЕЗУЛЬТАТЫ ОТКРЫТИЯ",'<div class="multi-open-results">'+wins.map(x=>'<div class="multi-open-result">'+skinArt(x.name)+'<b>'+esc(x.name)+'</b><strong>'+money(x.value)+'</strong></div>').join("")+'</div><button class="btn primary full-btn" onclick="closeModal()">Забрать предметы</button>');
+};
 window.openCase=async(id,quick=false)=>{
  if(rolling)return;if(!me)return authModal();rolling=true;
  try{
@@ -399,7 +414,7 @@ function renderProfile(){
  if(!me){host.innerHTML='<div class="panel"><p class="muted">Войди в аккаунт, чтобы увидеть профиль и инвентарь.</p><button class="btn primary" onclick="authModal()">Войти</button></div>';grid.innerHTML='<p class="muted">Инвентарь доступен после входа.</p>';$("#activity-list").innerHTML='<p class="muted small">История появится после входа.</p>';$("#profile-bonuses").innerHTML='';return}
  const total=inventory.reduce((sum,item)=>sum+Number(item.item_value||0),0),initial=(me.username||"U").trim().slice(0,1).toUpperCase();
  host.innerHTML='<div class="profile-hero-card"><div class="avatar">'+esc(initial)+'</div><div class="profile-hero-info"><h3>'+esc(me.username)+roleBadge(me.role)+'</h3><p class="profile-id">ID: '+Number(me.id)+' · Демо-аккаунт CaseArena</p><div class="profile-balance">'+money(me.balance)+' <small>CR</small></div></div></div><div class="profile-stats-grid"><div class="profile-stat-card"><b>'+inventory.length+'</b><span>ПРЕДМЕТОВ</span></div><div class="profile-stat-card"><b>'+money(total)+'</b><span>СТОИМОСТЬ ИНВЕНТАРЯ</span></div><div class="profile-stat-card"><b>'+esc(ROLE_LABELS[me.role]||"Игрок")+'</b><span>РОЛЬ</span></div></div>';
- grid.innerHTML=inventory.length?inventory.map(item=>skinCard(item.item_name,item.item_value,{market:true,select:true,sell:true,id:item.id})).join(""):'<div class="panel"><p class="muted">Инвентарь пока пуст. Открой первый демо-кейс!</p></div>';
+ grid.innerHTML=inventory.length?'<div class="inventory-toolbar"><span class="muted">Предметов: '+inventory.length+'</span><button class="btn secondary" onclick="sellAll()">Продать всё</button></div>'+inventory.map(item=>skinCard(item.item_name,item.item_value,{market:true,select:true,sell:true,id:item.id})).join(""):'<div class="panel"><p class="muted">Инвентарь пока пуст. Открой первый демо-кейс!</p></div>';
  setProfileTab(document.querySelector(".profile-tab.active")?.dataset.profileTab||"inv");loadActivity();loadBonusStatus();
 }
 function setProfileTab(tab){const allowed=["inv","hist","battles"];if(!allowed.includes(tab))tab="inv";document.querySelectorAll(".profile-tab").forEach(button=>button.classList.toggle("active",button.dataset.profileTab===tab));allowed.forEach(name=>$("#profile-tab-"+name)?.classList.toggle("active",name===tab))}
@@ -419,6 +434,17 @@ async function loadBonusStatus(){
 }
 window.claimHourlyBonus=async()=>{try{const d=await api("/api/bonus/hourly",{method:"POST",body:"{}"});me.balance=d.balance;renderAccount();toast("Получено +10 000 CR");await loadBonusStatus()}catch(e){toast(e.message);await loadBonusStatus()}};
 window.redeemLunacy=async e=>{e.preventDefault();const code=String(new FormData(e.target).get("code")||"").trim();if(!code)return toast("Сначала введи промокод");if(!confirm("Активировать промокод "+code.toUpperCase()+"?"))return;try{const d=await api("/api/promo/redeem",{method:"POST",body:JSON.stringify({code})});me.balance=d.balance;renderAccount();toast("Промокод активирован: +"+money(d.amount));await loadBonusStatus()}catch(err){toast(err.message);await loadBonusStatus()}};
+window.sellAll=async()=>{
+ if(rolling)return;if(!me)return authModal();
+ if(!inventory.length)return toast("Инвентарь уже пуст");
+ if(!confirm("Продать все "+inventory.length+" предметов за их виртуальную стоимость?"))return;
+ let sold=0,total=0;
+ for(const item of [...inventory]){
+  try{const d=await api("/api/inventory/"+item.id+"/sell",{method:"POST"});sold++;total+=Number(d.sold||0)}
+  catch(e){toast("Продано "+sold+" предметов. Остальные не проданы: "+e.message);break}
+ }
+ selected.clear();await refresh();toast("Продано: "+sold+" · начислено "+money(total));
+};
 window.sellItem=async id=>{
  if(rolling)return;
  if(!confirm("Продать этот скин за его виртуальную стоимость?"))return;
